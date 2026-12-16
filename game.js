@@ -373,6 +373,7 @@ canvas.addEventListener("click", (event) => {
 });
 // Main drawing function
 
+
 function movePlayer() {
 
     // Level-specific obstacles
@@ -415,27 +416,44 @@ function movePlayer() {
         );
     }
 
-    let nextX = player.x;
-    let nextY = player.y;
+    // Calculate movement
+    let moveX = 0;
+    let moveY = 0;
 
-    if (keys.ArrowLeft) nextX -= player.speed;
-    if (keys.ArrowRight) nextX += player.speed;
+    if (keys.ArrowLeft) moveX--;
+    if (keys.ArrowRight) moveX++;
+    if (keys.ArrowUp) moveY--;
+    if (keys.ArrowDown) moveY++;
 
-    nextX = Math.max(0, Math.min(canvas.width - player.width, nextX));
+    // Normalize diagonal movement
+    const length = Math.hypot(moveX, moveY);
+
+    if (length > 0) {
+        moveX = (moveX / length) * player.speed;
+        moveY = (moveY / length) * player.speed;
+    }
+
+    // Check horizontal movement
+    let nextX = Math.max(
+        0,
+        Math.min(canvas.width - player.width, player.x + moveX)
+    );
 
     if (!isColliding(nextX, player.y)) {
         player.x = nextX;
     }
 
-    if (keys.ArrowUp) nextY -= player.speed;
-    if (keys.ArrowDown) nextY += player.speed;
-
-    nextY = Math.max(0, Math.min(canvas.height - player.height, nextY));
+    // Check vertical movement
+    let nextY = Math.max(
+        0,
+        Math.min(canvas.height - player.height, player.y + moveY)
+    );
 
     if (!isColliding(player.x, nextY)) {
         player.y = nextY;
     }
 }
+
 function drawPlayer() {
     ctx.save();
 
