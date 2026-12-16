@@ -1,0 +1,43 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Harpoon Tachometer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="game-container">
+
+        <header>
+            <h1>HARPOON TACHOMETER</h1>
+            <p>SPACE DOCK STABILIZATION SYSTEM</p>
+        </header>
+
+        <div id="hud">
+            <div>LEVEL: <span id="level">1</span></div>
+            <div>SPEED: <span id="speed">0</span> RPM</div>
+            <div>REDLINE: <span id="redline">100</span> RPM</div>
+            <div>STATUS: <span id="status">STABLE</span></div>
+        </div>
+
+        <canvas id="gameCanvas" width="900" height="550"></canvas>
+
+        <div id="instructions">
+            Use arrow keys or mouse to control the harpoon.
+        </div>
+
+        <div id="controls">
+            <button id="startBtn">START MISSION</button>
+            <button id="restartBtn">RESTART</button>
+        </div>
+
+        <div id="message"></div>
+
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
