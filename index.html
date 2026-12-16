@@ -62,15 +62,30 @@
                 <p>SPACE DOCK STABILIZATION SYSTEM</p>
             </header>
 
-            <div id="hud">
-                <div>LEVEL: <span id="level">1</span></div>
-                <div>SPEED: <span id="speed">0</span> RPM</div>
-                <div>REDLINE: <span id="redline">100</span> RPM</div>
-                <div>STATUS: <span id="status">STABLE</span></div>
-                <div id="level-complete" class="hidden">
+
+<div id="hud">
+    <div class="hud-item">
+        LEVEL: <span id="level">1</span>
+    </div>
+
+    <div class="hud-item">
+        SPEED: <span id="speed">0</span> RPM
+    </div>
+
+    <div class="hud-item">
+        REDLINE: <span id="redline">100</span> RPM
+    </div>
+
+    <div class="hud-item">
+        STATUS: <span id="status">STABLE</span>
+    </div>
+</div>
+
+<div id="level-complete" class="hidden">
     <h2 id="level-complete-title">LEVEL COMPLETED!</h2>
     <button id="next-level-btn">LEVEL 2</button>
 </div>
+
             </div>
 <div id="game-over-screen" class="hidden">
     <h2>MISSION FAILED!</h2>
