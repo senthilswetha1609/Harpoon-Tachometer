@@ -7,6 +7,8 @@ const menuScreen = document.getElementById("menu-screen");
 const levelCompleteScreen = document.getElementById("level-complete");
 const levelCompleteTitle = document.getElementById("level-complete-title");
 const nextLevelBtn = document.getElementById("next-level-btn");
+const gameOverScreen = document.getElementById("game-over-screen");
+const retryBtn = document.getElementById("retry-btn");
 
 const gameScreen = document.getElementById("game-screen");
 const instructionsScreen = document.getElementById("instructions-screen");
@@ -790,4 +792,37 @@ const levels = [
     levelCompleteScreen.classList.add("hidden");
 
     document.getElementById("pauseBtn").textContent = "PAUSE";
+});
+
+retryBtn.addEventListener("click", () => {
+
+    gameOver = false;
+    gameStarted = true;
+    isPaused = false;
+
+    currentLevel = 1;
+    redline = 100;
+
+    flywheel.rpm = 0;
+    flywheel.angle = 0;
+
+    target.x = 700;
+    target.y = 300;
+    target.attached = false;
+
+    player.x = 100;
+    player.y = 380;
+
+    harpoon.active = false;
+
+    document.getElementById("level").textContent = "1";
+    document.getElementById("speed").textContent = "0";
+    document.getElementById("redline").textContent = "100";
+    document.getElementById("status").textContent = "ACTIVE";
+    document.getElementById("message").textContent = "";
+    document.getElementById("pauseBtn").textContent = "PAUSE";
+
+    gameOverScreen.classList.add("hidden");
+    levelCompleteScreen.classList.add("hidden");
+
 });
