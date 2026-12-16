@@ -199,65 +199,65 @@ function drawCloud(x, y, scale) {
 function drawDocks() {
 
     const dockColors = [
-        "#00eaff",
-        "#d04bff",
-        "#ff3939",
-        "#00ffae",
-        "#ffcc00"
+        "#0878df",
+        "#9238df",
+        "#0878df",
+        "#9238df",
+        "#0878df"
     ];
 
     const color = dockColors[currentLevel - 1];
 
     ctx.save();
 
-    ctx.fillStyle = "#263b63";
+    ctx.fillStyle = "#182b4a";
     ctx.strokeStyle = color;
     ctx.lineWidth = 3;
 
-    // Main left dock
+    // Main left and right platforms
     ctx.fillRect(0, 450, 250, 100);
     ctx.strokeRect(0, 450, 250, 100);
 
-    // Main right dock
     ctx.fillRect(650, 450, 250, 100);
     ctx.strokeRect(650, 450, 250, 100);
 
-   
-
-    // Level 2: Extra middle platform
-    if (currentLevel >= 2) {
+    // Level 2: One middle platform
+    if (currentLevel === 2) {
         ctx.fillRect(350, 350, 180, 20);
         ctx.strokeRect(350, 350, 180, 20);
     }
 
-    // Level 3: Red barriers
-    if (currentLevel >= 3) {
-        ctx.fillStyle = "#ff3939";
-        ctx.fillRect(300, 250, 18, 150);
-        ctx.fillRect(570, 250, 18, 150);
+    // Level 3: Two side barriers
+    if (currentLevel === 3) {
+        ctx.fillRect(300, 270, 20, 130);
+        ctx.strokeRect(300, 270, 20, 130);
+
+        ctx.fillRect(580, 270, 20, 130);
+        ctx.strokeRect(580, 270, 20, 130);
     }
 
-    // Level 4: Split cloud platforms
-    if (currentLevel >= 4) {
-        ctx.fillStyle = "#104d48";
-        ctx.fillRect(250, 400, 120, 20);
-        ctx.fillRect(530, 400, 120, 20);
+    // Level 4: Two small platforms
+    if (currentLevel === 4) {
+        ctx.fillRect(250, 380, 120, 20);
+        ctx.strokeRect(250, 380, 120, 20);
 
-        ctx.strokeStyle = color;
-        ctx.strokeRect(250, 400, 120, 20);
-        ctx.strokeRect(530, 400, 120, 20);
+        ctx.fillRect(530, 380, 120, 20);
+        ctx.strokeRect(530, 380, 120, 20);
     }
 
-    // Level 5: Final challenge platforms
-    if (currentLevel >= 5) {
-        ctx.fillStyle = "#68420c";
+    // Level 5: Central final platform
+    if (currentLevel === 5) {
         ctx.fillRect(380, 280, 140, 20);
-
-        ctx.strokeStyle = color;
         ctx.strokeRect(380, 280, 140, 20);
+
+        ctx.fillRect(250, 350, 100, 20);
+        ctx.strokeRect(250, 350, 100, 20);
+
+        ctx.fillRect(550, 350, 100, 20);
+        ctx.strokeRect(550, 350, 100, 20);
     }
 
-    // Dock lights
+    // Platform lights
     for (let x = 25; x < 240; x += 45) {
         ctx.fillStyle = color;
         ctx.fillRect(x, 465, 15, 5);
@@ -367,22 +367,68 @@ canvas.addEventListener("click", (event) => {
 // Main drawing function
 
 function movePlayer() {
-    if (keys.ArrowUp) player.y -= player.speed;
-    if (keys.ArrowDown) player.y += player.speed;
-    if (keys.ArrowLeft) player.x -= player.speed;
-    if (keys.ArrowRight) player.x += player.speed;
 
-    player.x = Math.max(
-        0,
-        Math.min(canvas.width - player.width, player.x)
-    );
+    // Level-specific obstacles
+    let obstacles = [];
 
-    player.y = Math.max(
-        0,
-        Math.min(canvas.height - player.height, player.y)
-    );
+    if (currentLevel === 2) {
+        obstacles = [
+            { x: 350, y: 350, width: 180, height: 20 }
+        ];
+    }
+
+    if (currentLevel === 3) {
+        obstacles = [
+            { x: 300, y: 270, width: 20, height: 130 },
+            { x: 580, y: 270, width: 20, height: 130 }
+        ];
+    }
+
+    if (currentLevel === 4) {
+        obstacles = [
+            { x: 250, y: 380, width: 120, height: 20 },
+            { x: 530, y: 380, width: 120, height: 20 }
+        ];
+    }
+
+    if (currentLevel === 5) {
+        obstacles = [
+            { x: 380, y: 280, width: 140, height: 20 },
+            { x: 250, y: 350, width: 100, height: 20 },
+            { x: 550, y: 350, width: 100, height: 20 }
+        ];
+    }
+
+    function isColliding(x, y) {
+        return obstacles.some(obstacle =>
+            x < obstacle.x + obstacle.width &&
+            x + player.width > obstacle.x &&
+            y < obstacle.y + obstacle.height &&
+            y + player.height > obstacle.y
+        );
+    }
+
+    let nextX = player.x;
+    let nextY = player.y;
+
+    if (keys.ArrowLeft) nextX -= player.speed;
+    if (keys.ArrowRight) nextX += player.speed;
+
+    nextX = Math.max(0, Math.min(canvas.width - player.width, nextX));
+
+    if (!isColliding(nextX, player.y)) {
+        player.x = nextX;
+    }
+
+    if (keys.ArrowUp) nextY -= player.speed;
+    if (keys.ArrowDown) nextY += player.speed;
+
+    nextY = Math.max(0, Math.min(canvas.height - player.height, nextY));
+
+    if (!isColliding(player.x, nextY)) {
+        player.y = nextY;
+    }
 }
-
 function drawPlayer() {
     ctx.save();
 
@@ -414,6 +460,50 @@ function updateHarpoon() {
 
     harpoon.x += harpoon.vx;
     harpoon.y += harpoon.vy;
+    // Check harpoon collision with level obstacles
+let obstacles = [];
+
+if (currentLevel === 2) {
+    obstacles = [
+        { x: 350, y: 350, width: 180, height: 20 }
+    ];
+}
+
+if (currentLevel === 3) {
+    obstacles = [
+        { x: 300, y: 270, width: 20, height: 130 },
+        { x: 580, y: 270, width: 20, height: 130 }
+    ];
+}
+
+if (currentLevel === 4) {
+    obstacles = [
+        { x: 250, y: 380, width: 120, height: 20 },
+        { x: 530, y: 380, width: 120, height: 20 }
+    ];
+}
+
+if (currentLevel === 5) {
+    obstacles = [
+        { x: 380, y: 280, width: 140, height: 20 },
+        { x: 250, y: 350, width: 100, height: 20 },
+        { x: 550, y: 350, width: 100, height: 20 }
+    ];
+}
+
+const hitObstacle = obstacles.some(obstacle =>
+    harpoon.x >= obstacle.x &&
+    harpoon.x <= obstacle.x + obstacle.width &&
+    harpoon.y >= obstacle.y &&
+    harpoon.y <= obstacle.y + obstacle.height
+);
+
+if (hitObstacle) {
+    harpoon.active = false;
+    document.getElementById("message").textContent =
+        "HARPOON BLOCKED! TRY ANOTHER PATH.";
+    return;
+}
 
     const dx = harpoon.x - target.x;
     const dy = harpoon.y - target.y;
@@ -653,14 +743,13 @@ nextLevelBtn.addEventListener("click", () => {
 
     currentLevel++;
 
-    const levels = [
-        { x: 700, y: 300, redline: 100 },
-        { x: 750, y: 180, redline: 95 },
-        { x: 600, y: 250, redline: 90 },
-        { x: 750, y: 400, redline: 85 },
-        { x: 500, y: 180, redline: 80 }
-    ];
-
+const levels = [
+    { x: 700, y: 300, redline: 100 }, // Level 1 - Blue
+    { x: 750, y: 180, redline: 95 },  // Level 2 - Purple
+    { x: 700, y: 180, redline: 90 },  // Level 3 - Blue
+    { x: 750, y: 250, redline: 85 },  // Level 4 - Purple
+    { x: 500, y: 180, redline: 80 }  // Level 5 - Blue
+];
     const levelNames = [
         "TRAINING DOCK",
         "DUAL FLYWHEEL",
