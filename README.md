@@ -29,13 +29,26 @@ The player navigates futuristic space docks, controls flywheel speed, and uses a
 - Mouse: Aim and fire the harpoon
 - Pause button: Pause or resume the game
 
-## How to Play
-1. Open the game.
-2. Select Start Mission.
-3. Follow the instructions.
-4. Navigate obstacles and connect the target with the harpoon.
-5. Keep the flywheel RPM below the redline.
-6. Complete all five levels to win.
+## HOW TO PLAY
 
+### MISSION CONTROLS
+
+- **Arrow Keys:** Move your spacecraft in four directions.
+- **Mouse:** Aim and launch the harpoon.
+- **Harpoon Tether:** Attach the harpoon to the target to complete the connection.
+- **UP Arrow:** Increase the flywheel RPM.
+- **DOWN Arrow:** Decrease the flywheel RPM.
+- **Pause Button:** Pause or resume your mission.
+
+### MISSION OBJECTIVE
+
+1. Start your mission from the main menu.
+2. Navigate through the space docks and avoid obstacles.
+3. Aim carefully and fire your harpoon at the target.
+4. Control the flywheel speed and keep it below the redline limit.
+5. Complete each level to unlock the next challenge.
+6. Finish all 5 levels to save the space docks!
+
+**WARNING:** Exceeding the flywheel redline will result in mission failure.
 ## Developer
 Created as a 2D game development project.
