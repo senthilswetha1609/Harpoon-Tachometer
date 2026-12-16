@@ -9,6 +9,26 @@ let currentLevel = 1;
 
 let speed = 0;
 let redline = 100;
+// Keyboard controls
+const keys = {
+    ArrowUp: false,
+    ArrowDown: false,
+    ArrowLeft: false,
+    ArrowRight: false
+};
+
+document.addEventListener("keydown", (event) => {
+    if (event.key in keys) {
+        keys[event.key] = true;
+        event.preventDefault();
+    }
+});
+
+document.addEventListener("keyup", (event) => {
+    if (event.key in keys) {
+        keys[event.key] = false;
+    }
+});
 
 // Player configuration
 const player = {
@@ -25,7 +45,10 @@ const harpoon = {
     y: 0,
     active: false,
     targetX: 0,
-    targetY: 0
+    targetY: 0,
+    vx: 0,
+    vy: 0,
+    speed: 9
 };
 
 
@@ -132,7 +155,38 @@ function drawDocks() {
     }
 }
 
+// Mouse firing controls
+function fireHarpoon(targetX, targetY) {
+    if (harpoon.active) return;
 
+    harpoon.x = player.x + player.width / 2;
+    harpoon.y = player.y;
+
+    const dx = targetX - harpoon.x;
+    const dy = targetY - harpoon.y;
+
+    const distance = Math.hypot(dx, dy);
+
+    if (distance === 0) return;
+
+    harpoon.vx = (dx / distance) * harpoon.speed;
+    harpoon.vy = (dy / distance) * harpoon.speed;
+
+    harpoon.active = true;
+}
+
+// Mouse click event
+canvas.addEventListener("click", (event) => {
+    const rect = canvas.getBoundingClientRect();
+
+    const mouseX =
+        (event.clientX - rect.left) * canvas.width / rect.width;
+
+    const mouseY =
+        (event.clientY - rect.top) * canvas.height / rect.height;
+
+    fireHarpoon(mouseX, mouseY);
+});
 // Main drawing function
 function drawGame() {
     drawBackground();
