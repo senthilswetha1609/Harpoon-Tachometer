@@ -2,10 +2,20 @@
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
+// Screen references
+const menuScreen = document.getElementById("menu-screen");
+const gameScreen = document.getElementById("game-screen");
+const instructionsScreen = document.getElementById("instructions-screen");
+
+const startBtn = document.getElementById("startBtn");
+const howToPlayBtn = document.getElementById("howToPlayBtn");
+const backToMenuBtn = document.getElementById("backToMenuBtn");
+
 // Game state
 let gameStarted = false;
 let gameOver = false;
 let currentLevel = 1;
+let isPaused = false;
 
 let speed = 0;
 let redline = 100;
@@ -284,39 +294,105 @@ function drawGame() {
     drawHarpoon();
 }
 function animate() {
-    drawGame();
+    if (gameStarted && !gameOver && !isPaused) {
+        drawGame();
+    }
+
     requestAnimationFrame(animate);
 }
+// Start mission
+startBtn.addEventListener("click", () => {
+    menuScreen.classList.add("hidden");
+    instructionsScreen.classList.add("hidden");
+    gameScreen.classList.remove("hidden");
 
-// Start mission button
-document.getElementById("startBtn").addEventListener("click", () => {
     gameStarted = true;
     gameOver = false;
-
-    document.getElementById("message").textContent =
-        "MISSION STARTED!";
-
-    document.getElementById("status").textContent =
-        "ACTIVE";
-});
-
-// Restart button
-document.getElementById("restartBtn").addEventListener("click", () => {
-    gameStarted = false;
-    gameOver = false;
-    currentLevel = 1;
-    speed = 0;
+    isPaused = false;
 
     player.x = 100;
     player.y = 380;
 
     harpoon.active = false;
 
-    document.getElementById("level").textContent = "1";
-    document.getElementById("speed").textContent = "0";
-    document.getElementById("status").textContent = "STABLE";
-    document.getElementById("message").textContent =
-        "MISSION RESET";
+    document.getElementById("status").textContent = "ACTIVE";
+    document.getElementById("pauseBtn").textContent = "PAUSE";
+    document.getElementById("message").textContent = "";
 });
 
+// Open instructions
+howToPlayBtn.addEventListener("click", () => {
+    menuScreen.classList.add("hidden");
+    gameScreen.classList.add("hidden");
+    instructionsScreen.classList.remove("hidden");
+});
+
+// Return to main menu
+backToMenuBtn.addEventListener("click", () => {
+    instructionsScreen.classList.add("hidden");
+    gameScreen.classList.add("hidden");
+    menuScreen.classList.remove("hidden");
+});
+// Pause button
+document.getElementById("pauseBtn").addEventListener("click", () => {
+    if (!gameStarted || gameOver) return;
+
+    isPaused = !isPaused;
+
+    document.getElementById("pauseBtn").textContent =
+        isPaused ? "RESUME" : "PAUSE";
+});
+
+// Restart button
+document.getElementById("restartBtn").addEventListener("click", () => {
+
+    gameStarted = true;
+    gameOver = false;
+    isPaused = false;
+
+    currentLevel = 1;
+    speed = 0;
+    redline = 100;
+
+    player.x = 100;
+    player.y = 380;
+
+    harpoon.active = false;
+    harpoon.x = 0;
+    harpoon.y = 0;
+
+    Object.keys(keys).forEach(key => {
+        keys[key] = false;
+    });
+
+    document.getElementById("level").textContent = "1";
+    document.getElementById("speed").textContent = "0";
+    document.getElementById("redline").textContent = "100";
+    document.getElementById("status").textContent = "ACTIVE";
+    document.getElementById("message").textContent = "";
+
+    document.getElementById("pauseBtn").textContent = "PAUSE";
+
+    gameScreen.classList.remove("hidden");
+    menuScreen.classList.add("hidden");
+    instructionsScreen.classList.add("hidden");
+
+});
+
+// Main menu button
+document.getElementById("menuBtn").addEventListener("click", () => {
+    gameStarted = false;
+    gameOver = false;
+    isPaused = false;
+
+    menuScreen.classList.remove("hidden");
+    gameScreen.classList.add("hidden");
+    instructionsScreen.classList.add("hidden");
+
+    document.getElementById("pauseBtn").textContent = "PAUSE";
+
+    player.x = 100;
+    player.y = 380;
+    harpoon.active = false;
+});
 animate();
