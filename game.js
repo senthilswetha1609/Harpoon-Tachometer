@@ -188,9 +188,54 @@ canvas.addEventListener("click", (event) => {
     fireHarpoon(mouseX, mouseY);
 });
 // Main drawing function
+
+function movePlayer() {
+    if (keys.ArrowUp) player.y -= player.speed;
+    if (keys.ArrowDown) player.y += player.speed;
+    if (keys.ArrowLeft) player.x -= player.speed;
+    if (keys.ArrowRight) player.x += player.speed;
+
+    player.x = Math.max(
+        0,
+        Math.min(canvas.width - player.width, player.x)
+    );
+
+    player.y = Math.max(
+        0,
+        Math.min(canvas.height - player.height, player.y)
+    );
+}
+
+function drawPlayer() {
+    ctx.save();
+
+    ctx.shadowColor = "#00eaff";
+    ctx.shadowBlur = 20;
+    ctx.fillStyle = "#00eaff";
+
+    ctx.fillRect(
+        player.x,
+        player.y,
+        player.width,
+        player.height
+    );
+
+    ctx.fillStyle = "#ffffff";
+
+    ctx.fillRect(
+        player.x + 9,
+        player.y + 8,
+        17,
+        10
+    );
+
+    ctx.restore();
+}
+
 function drawGame() {
     drawBackground();
     drawDocks();
+    movePlayer();
     drawPlayer();
 }
 
