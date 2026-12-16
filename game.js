@@ -467,51 +467,53 @@ function updateHarpoon() {
 
     harpoon.x += harpoon.vx;
     harpoon.y += harpoon.vy;
-    // Check harpoon collision with level obstacles
-let obstacles = [];
 
-if (currentLevel === 2) {
-    obstacles = [
-        { x: 350, y: 350, width: 180, height: 20 }
-    ];
-}
+    // Level obstacles
+    let obstacles = [];
 
-if (currentLevel === 3) {
-    obstacles = [
-        { x: 300, y: 270, width: 20, height: 130 },
-        { x: 580, y: 270, width: 20, height: 130 }
-    ];
-}
+    if (currentLevel === 2) {
+        obstacles = [
+            { x: 350, y: 350, width: 180, height: 20 }
+        ];
+    }
 
-if (currentLevel === 4) {
-    obstacles = [
-        { x: 250, y: 380, width: 120, height: 20 },
-        { x: 530, y: 380, width: 120, height: 20 }
-    ];
-}
+    if (currentLevel === 3) {
+        obstacles = [
+            { x: 300, y: 270, width: 20, height: 130 },
+            { x: 580, y: 270, width: 20, height: 130 }
+        ];
+    }
 
-if (currentLevel === 5) {
-    obstacles = [
-        { x: 380, y: 280, width: 140, height: 20 },
-        { x: 250, y: 350, width: 100, height: 20 },
-        { x: 550, y: 350, width: 100, height: 20 }
-    ];
-}
+    if (currentLevel === 4) {
+        obstacles = [
+            { x: 250, y: 380, width: 120, height: 20 },
+            { x: 530, y: 380, width: 120, height: 20 }
+        ];
+    }
 
-const hitObstacle = obstacles.some(obstacle =>
-    harpoon.x >= obstacle.x &&
-    harpoon.x <= obstacle.x + obstacle.width &&
-    harpoon.y >= obstacle.y &&
-    harpoon.y <= obstacle.y + obstacle.height
-);
+    if (currentLevel === 5) {
+        obstacles = [
+            { x: 380, y: 280, width: 140, height: 20 },
+            { x: 250, y: 350, width: 100, height: 20 },
+            { x: 550, y: 350, width: 100, height: 20 }
+        ];
+    }
 
-if (hitObstacle) {
-    harpoon.active = false;
-    document.getElementById("message").textContent =
-        "HARPOON BLOCKED! TRY ANOTHER PATH.";
-    return;
-}
+    const hitObstacle = obstacles.some(obstacle =>
+        harpoon.x >= obstacle.x &&
+        harpoon.x <= obstacle.x + obstacle.width &&
+        harpoon.y >= obstacle.y &&
+        harpoon.y <= obstacle.y + obstacle.height
+    );
 
+    if (hitObstacle) {
+        harpoon.active = false;
+        document.getElementById("message").textContent =
+            "HARPOON BLOCKED! TRY ANOTHER PATH.";
+        return;
+    }
+
+    // Target collision
     const dx = harpoon.x - target.x;
     const dy = harpoon.y - target.y;
     const distance = Math.hypot(dx, dy);
@@ -522,16 +524,7 @@ if (hitObstacle) {
 
         if (flywheel.rpm >= redline) return;
 
-        // Stop current level
         gameOver = true;
-
-        const levelNames = [
-            "TRAINING DOCK",
-            "DUAL FLYWHEEL",
-            "CABLE CRISIS",
-            "SPLIT CLOUD DOCKS",
-            "FINAL SPACE CHALLENGE"
-        ];
 
         if (currentLevel < 5) {
             levelCompleteTitle.textContent =
@@ -544,17 +537,16 @@ if (hitObstacle) {
 
         } else {
             levelCompleteTitle.textContent =
-                "🏆 ALL 5 LEVELS COMPLETED!";
+                "🏆 SPACE DOCKS SAVED!";
 
             nextLevelBtn.style.display = "none";
         }
 
         levelCompleteScreen.classList.remove("hidden");
-
-        document.getElementById("message").textContent =
-            levelNames[currentLevel - 1];
+        document.getElementById("message").textContent = "";
     }
 
+    // Reset harpoon outside canvas
     if (
         harpoon.x < 0 ||
         harpoon.x > canvas.width ||
@@ -563,7 +555,8 @@ if (hitObstacle) {
     ) {
         harpoon.active = false;
     }
-}function drawHarpoon() {
+}
+function drawHarpoon() {
 
     // Draw tether when target is connected
     if (target.attached) {
