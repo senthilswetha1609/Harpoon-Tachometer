@@ -1,0 +1,148 @@
+
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+// Game state
+let gameStarted = false;
+let gameOver = false;
+let currentLevel = 1;
+
+let speed = 0;
+let redline = 100;
+
+// Player configuration
+const player = {
+    x: 100,
+    y: 380,
+    width: 35,
+    height: 45,
+    speed: 5
+};
+
+// Harpoon configuration
+const harpoon = {
+    x: 0,
+    y: 0,
+    active: false,
+    targetX: 0,
+    targetY: 0
+};
+
+
+// Space background
+let stars = [];
+
+for (let i = 0; i < 100; i++) {
+    stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        size: Math.random() * 2 + 1,
+        brightness: Math.random()
+    });
+}
+
+
+function drawBackground() {
+    const gradient = ctx.createLinearGradient(
+        0, 0, canvas.width, canvas.height
+    );
+
+    gradient.addColorStop(0, "#07152c");
+    gradient.addColorStop(1, "#15103b");
+
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    stars.forEach(star => {
+        ctx.fillStyle = `rgba(255,255,255,${star.brightness})`;
+
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Star movement
+        star.y += 0.4;
+
+        if (star.y > canvas.height) {
+            star.y = 0;
+            star.x = Math.random() * canvas.width;
+        }
+    });
+
+    // Glowing space atmosphere
+    ctx.save();
+
+    ctx.shadowColor = "#5b42ff";
+    ctx.shadowBlur = 35;
+    ctx.fillStyle = "rgba(91, 66, 255, 0.08)";
+
+    ctx.beginPath();
+    ctx.arc(450, 250, 180, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+}
+
+
+
+function drawCloud(x, y, scale) {
+    ctx.save();
+    ctx.fillStyle = "#829fc9";
+    ctx.shadowColor = "#00eaff";
+    ctx.shadowBlur = 15;
+
+    ctx.beginPath();
+    ctx.arc(x, y, 25 * scale, 0, Math.PI * 2);
+    ctx.arc(x + 25 * scale, y - 15 * scale, 30 * scale, 0, Math.PI * 2);
+    ctx.arc(x + 55 * scale, y, 25 * scale, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+}
+
+function drawDocks() {
+    // Floating cloud docks
+    drawCloud(60, 440, 1.5);
+    drawCloud(680, 440, 1.5);
+    drawCloud(350, 510, 0.9);
+
+    // Left platform
+    ctx.fillStyle = "#263b63";
+    ctx.fillRect(0, 450, 250, 100);
+
+    // Right platform
+    ctx.fillRect(650, 450, 250, 100);
+
+    // Platform borders
+    ctx.strokeStyle = "#00eaff";
+    ctx.lineWidth = 3;
+
+    ctx.strokeRect(0, 450, 250, 100);
+    ctx.strokeRect(650, 450, 250, 100);
+
+    // Dock lights
+    for (let x = 25; x < 240; x += 45) {
+        ctx.fillStyle = "#00eaff";
+        ctx.fillRect(x, 465, 15, 5);
+    }
+
+    for (let x = 675; x < 890; x += 45) {
+        ctx.fillStyle = "#00eaff";
+        ctx.fillRect(x, 465, 15, 5);
+    }
+}
+
+
+// Main drawing function
+function drawGame() {
+    drawBackground();
+    drawDocks();
+    drawPlayer();
+}
+
+function animate() {
+    drawGame();
+    requestAnimationFrame(animate);
+}
+
+animate();
