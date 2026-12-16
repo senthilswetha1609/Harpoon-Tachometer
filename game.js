@@ -110,8 +110,13 @@ function updateFlywheel() {
 
     document.getElementById("status").textContent =
         flywheel.rpm >= redline ? "REDLINE!" : "STABLE";
-        if (flywheel.rpm >= redline) {
+if (flywheel.rpm >= redline) {
     gameOver = true;
+
+    gameOverScreen.classList.remove("hidden");
+    levelCompleteScreen.classList.add("hidden");
+
+    document.getElementById("status").textContent = "FAILED";
     document.getElementById("message").textContent =
         "MISSION FAILED! FLYWHEEL OVERLOADED!";
 }
