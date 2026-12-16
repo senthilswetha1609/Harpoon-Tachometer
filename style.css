@@ -168,3 +168,32 @@ button:hover {
 #next-level-btn:hover {
     background: #ffffff;
 }
+/* Final victory screen */
+#level-complete {
+    animation: victoryAppear 0.5s ease-out;
+}
+
+#level-complete h2 {
+    text-shadow: 0 0 12px #0878df;
+    letter-spacing: 2px;
+}
+
+#level-complete button {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#level-complete button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 18px #0878df;
+}
+
+@keyframes victoryAppear {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -45%);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%);
+    }
+}
