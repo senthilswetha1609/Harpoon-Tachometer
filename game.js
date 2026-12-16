@@ -232,16 +232,91 @@ function drawPlayer() {
     ctx.restore();
 }
 
+function updateHarpoon() {
+    if (!harpoon.active) return;
+
+    harpoon.x += harpoon.vx;
+    harpoon.y += harpoon.vy;
+
+    // Reset when harpoon leaves the canvas
+    if (
+        harpoon.x < 0 ||
+        harpoon.x > canvas.width ||
+        harpoon.y < 0 ||
+        harpoon.y > canvas.height
+    ) {
+        harpoon.active = false;
+    }
+}
+
+function drawHarpoon() {
+    if (!harpoon.active) return;
+
+    ctx.save();
+
+    ctx.strokeStyle = "#ffcc00";
+    ctx.lineWidth = 4;
+    ctx.shadowColor = "#ffcc00";
+    ctx.shadowBlur = 15;
+
+    ctx.beginPath();
+    ctx.moveTo(
+        harpoon.x - harpoon.vx * 3,
+        harpoon.y - harpoon.vy * 3
+    );
+    ctx.lineTo(harpoon.x, harpoon.y);
+    ctx.stroke();
+
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(harpoon.x, harpoon.y, 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+}
+
 function drawGame() {
     drawBackground();
     drawDocks();
     movePlayer();
     drawPlayer();
+    updateHarpoon();
+    drawHarpoon();
 }
-
 function animate() {
     drawGame();
     requestAnimationFrame(animate);
 }
+
+// Start mission button
+document.getElementById("startBtn").addEventListener("click", () => {
+    gameStarted = true;
+    gameOver = false;
+
+    document.getElementById("message").textContent =
+        "MISSION STARTED!";
+
+    document.getElementById("status").textContent =
+        "ACTIVE";
+});
+
+// Restart button
+document.getElementById("restartBtn").addEventListener("click", () => {
+    gameStarted = false;
+    gameOver = false;
+    currentLevel = 1;
+    speed = 0;
+
+    player.x = 100;
+    player.y = 380;
+
+    harpoon.active = false;
+
+    document.getElementById("level").textContent = "1";
+    document.getElementById("speed").textContent = "0";
+    document.getElementById("status").textContent = "STABLE";
+    document.getElementById("message").textContent =
+        "MISSION RESET";
+});
 
 animate();

@@ -99,3 +99,32 @@ button:hover {
     font-size: 20px;
     font-weight: bold;
 }
+
+/* Screen visibility control */
+.hidden {
+    display: none !important;
+}
+
+/* Main menu layout */
+#menu-screen {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    padding: 30px;
+}
+
+/* Gameplay screen */
+#game-screen {
+    width: 100%;
+    text-align: center;
+}
+
+#game-screen.hidden,
+#menu-screen.hidden,
+#howToPlay.hidden {
+    display: none !important;
+}
+

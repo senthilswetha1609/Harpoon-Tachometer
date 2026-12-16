@@ -11,33 +11,70 @@
 
     <div id="game-container">
 
-        <header>
-            <h1>HARPOON TACHOMETER</h1>
-            <p>SPACE DOCK STABILIZATION SYSTEM</p>
-        </header>
+        <!-- MAIN MENU -->
+        <!-- MAIN MENU -->
+<!-- MAIN MENU -->
+<section id="menu-screen">
 
-        <div id="hud">
-            <div>LEVEL: <span id="level">1</span></div>
-            <div>SPEED: <span id="speed">0</span> RPM</div>
-            <div>REDLINE: <span id="redline">100</span> RPM</div>
-            <div>STATUS: <span id="status">STABLE</span></div>
-        </div>
+    <h1>HARPOON TACHOMETER</h1>
 
-        <canvas id="gameCanvas" width="900" height="550"></canvas>
+    <p class="subtitle">SPACE DOCK STABILIZATION SYSTEM</p>
 
-        <div id="instructions">
-            Use arrow keys or mouse to control the harpoon.
-        </div>
+    <button id="startBtn">START MISSION</button>
 
-        <div id="controls">
-            <button id="startBtn">START MISSION</button>
-            <button id="restartBtn">RESTART</button>
-        </div>
+    <button id="howToPlayBtn">HOW TO PLAY</button>
 
-        <div id="message"></div>
+</section>
+
+<!-- INSTRUCTIONS SCREEN -->
+<section id="instructions-screen" class="hidden">
+
+    <h1>HOW TO PLAY</h1>
+
+    <h2>MISSION CONTROLS</h2>
+
+    <p>Use arrow keys to move your spacecraft.</p>
+    <p>Use your mouse to aim and fire the harpoon.</p>
+    <p>Connect objects using the harpoon tether.</p>
+    <p>Keep flywheel speed below the redline.</p>
+
+    <button id="backToMenuBtn">BACK TO MENU</button>
+
+</section>
+        <!-- GAMEPLAY SCREEN -->
+        <section id="game-screen" class="hidden">
+
+            <header>
+                <h1>HARPOON TACHOMETER</h1>
+                <p>SPACE DOCK STABILIZATION SYSTEM</p>
+            </header>
+
+            <div id="hud">
+                <div>LEVEL: <span id="level">1</span></div>
+                <div>SPEED: <span id="speed">0</span> RPM</div>
+                <div>REDLINE: <span id="redline">100</span> RPM</div>
+                <div>STATUS: <span id="status">STABLE</span></div>
+            </div>
+
+            <canvas id="gameCanvas" width="900" height="550"></canvas>
+
+            <p id="instructions">
+                Use arrow keys to move and mouse to fire.
+            </p>
+
+            <div id="controls">
+                <button id="pauseBtn">PAUSE</button>
+                <button id="restartBtn">RESTART</button>
+                <button id="menuBtn">MAIN MENU</button>
+            </div>
+
+            <div id="message"></div>
+
+        </section>
 
     </div>
 
     <script src="game.js"></script>
+
 </body>
 </html>
