@@ -61,6 +61,13 @@ const harpoon = {
     speed: 9
 };
 
+// Harpoon target
+const target = {
+    x: 700,
+    y: 300,
+    radius: 25,
+    attached: false
+};
 
 // Space background
 let stars = [];
@@ -165,6 +172,24 @@ function drawDocks() {
     }
 }
 
+// Draw harpoon target
+function drawTarget() {
+    ctx.save();
+
+    ctx.shadowColor = "#ffcc00";
+    ctx.shadowBlur = 20;
+    ctx.fillStyle = "#ffcc00";
+
+    ctx.beginPath();
+    ctx.arc(target.x, target.y, target.radius, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.restore();
+}
 // Mouse firing controls
 function fireHarpoon(targetX, targetY) {
     if (harpoon.active) return;
@@ -183,10 +208,13 @@ function fireHarpoon(targetX, targetY) {
     harpoon.vy = (dy / distance) * harpoon.speed;
 
     harpoon.active = true;
+    console.log("Harpoon fired!", harpoon.x, harpoon.y);
 }
 
 // Mouse click event
 canvas.addEventListener("click", (event) => {
+    console.log("Canvas clicked!");
+
     const rect = canvas.getBoundingClientRect();
 
     const mouseX =
@@ -248,6 +276,19 @@ function updateHarpoon() {
     harpoon.x += harpoon.vx;
     harpoon.y += harpoon.vy;
 
+    // Check collision with target
+    const dx = harpoon.x - target.x;
+    const dy = harpoon.y - target.y;
+    const distance = Math.hypot(dx, dy);
+
+    if (distance < target.radius + 5) {
+        harpoon.active = false;
+        target.attached = true;
+
+        document.getElementById("message").textContent =
+            "TARGET CONNECTED!";
+    }
+
     // Reset when harpoon leaves the canvas
     if (
         harpoon.x < 0 ||
@@ -258,14 +299,35 @@ function updateHarpoon() {
         harpoon.active = false;
     }
 }
-
 function drawHarpoon() {
+
+    // Draw tether when target is connected
+    if (target.attached) {
+        ctx.save();
+
+        ctx.strokeStyle = "#00eaff";
+        ctx.lineWidth = 3;
+        ctx.shadowColor = "#00eaff";
+        ctx.shadowBlur = 15;
+
+        ctx.beginPath();
+        ctx.moveTo(
+            player.x + player.width / 2,
+            player.y
+        );
+        ctx.lineTo(target.x, target.y);
+        ctx.stroke();
+
+        ctx.restore();
+        return;
+    }
+
     if (!harpoon.active) return;
 
     ctx.save();
 
-    ctx.strokeStyle = "#ffcc00";
-    ctx.lineWidth = 4;
+    ctx.strokeStyle = "#ff0000";
+    ctx.lineWidth = 8;
     ctx.shadowColor = "#ffcc00";
     ctx.shadowBlur = 15;
 
@@ -277,19 +339,18 @@ function drawHarpoon() {
     ctx.lineTo(harpoon.x, harpoon.y);
     ctx.stroke();
 
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath();
-    ctx.arc(harpoon.x, harpoon.y, 5, 0, Math.PI * 2);
-    ctx.fill();
-
     ctx.restore();
 }
 
 function drawGame() {
     drawBackground();
     drawDocks();
+
+    drawTarget();
+
     movePlayer();
     drawPlayer();
+
     updateHarpoon();
     drawHarpoon();
 }
