@@ -69,6 +69,15 @@ const target = {
     attached: false
 };
 
+// Flywheel configuration
+const flywheel = {
+    x: 700,
+    y: 300,
+    radius: 45,
+    angle: 0,
+    rpm: 0
+};
+
 // Space background
 let stars = [];
 
@@ -187,6 +196,47 @@ function drawTarget() {
     ctx.strokeStyle = "#ffffff";
     ctx.lineWidth = 3;
     ctx.stroke();
+
+    ctx.restore();
+}
+
+// Draw rotating flywheel
+function drawFlywheel() {
+    ctx.save();
+
+    ctx.translate(flywheel.x, flywheel.y);
+    
+    flywheel.angle += 0.03;
+    ctx.rotate(flywheel.angle);
+
+    // Outer circle
+    ctx.shadowColor = "#00eaff";
+    ctx.shadowBlur = 20;
+    ctx.strokeStyle = "#00eaff";
+    ctx.lineWidth = 5;
+
+    ctx.beginPath();
+    ctx.arc(0, 0, flywheel.radius, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Inner circle
+    ctx.fillStyle = "#263b63";
+    ctx.beginPath();
+    ctx.arc(0, 0, 12, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Rotation spokes
+    ctx.strokeStyle = "#ffcc00";
+    ctx.lineWidth = 5;
+
+    for (let i = 0; i < 4; i++) {
+        ctx.rotate(Math.PI / 2);
+
+        ctx.beginPath();
+        ctx.moveTo(12, 0);
+        ctx.lineTo(flywheel.radius - 5, 0);
+        ctx.stroke();
+    }
 
     ctx.restore();
 }
@@ -347,6 +397,7 @@ function drawGame() {
     drawDocks();
 
     drawTarget();
+    drawFlywheel();
 
     movePlayer();
     drawPlayer();
@@ -354,6 +405,7 @@ function drawGame() {
     updateHarpoon();
     drawHarpoon();
 }
+
 function animate() {
     if (gameStarted && !gameOver && !isPaused) {
         drawGame();
