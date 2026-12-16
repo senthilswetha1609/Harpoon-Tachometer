@@ -128,3 +128,43 @@ button:hover {
     display: none !important;
 }
 
+/* Centre level completion popup */
+#level-complete {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1000;
+
+    width: 360px;
+    max-width: 90%;
+    padding: 35px 25px;
+
+    background: rgba(7, 15, 38, 0.97);
+    border: 2px solid #00eaff;
+    border-radius: 18px;
+
+    text-align: center;
+    box-shadow: 0 0 30px rgba(0, 234, 255, 0.4);
+}
+
+#level-complete h2 {
+    color: #00eaff;
+    font-size: 25px;
+    margin-bottom: 25px;
+}
+
+#next-level-btn {
+    padding: 14px 30px;
+    background: #00cce8;
+    color: #061329;
+    border: none;
+    border-radius: 8px;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#next-level-btn:hover {
+    background: #ffffff;
+}

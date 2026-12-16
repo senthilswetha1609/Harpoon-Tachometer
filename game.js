@@ -4,6 +4,10 @@ const ctx = canvas.getContext("2d");
 
 // Screen references
 const menuScreen = document.getElementById("menu-screen");
+const levelCompleteScreen = document.getElementById("level-complete");
+const levelCompleteTitle = document.getElementById("level-complete-title");
+const nextLevelBtn = document.getElementById("next-level-btn");
+
 const gameScreen = document.getElementById("game-screen");
 const instructionsScreen = document.getElementById("instructions-screen");
 
@@ -78,6 +82,38 @@ const flywheel = {
     rpm: 0
 };
 
+// Update flywheel RPM
+// Update flywheel RPM
+function updateFlywheel() {
+
+    // UP arrow increases RPM
+    if (keys.ArrowUp) {
+        flywheel.rpm += 1;
+    }
+
+    // DOWN arrow decreases RPM
+    if (keys.ArrowDown) {
+        flywheel.rpm -= 1;
+    }
+
+    // Keep RPM within limits
+    flywheel.rpm = Math.max(0, Math.min(flywheel.rpm, 120));
+
+    // Rotate according to RPM
+    flywheel.angle += flywheel.rpm * 0.001;
+
+    // Update HUD
+    document.getElementById("speed").textContent =
+        Math.round(flywheel.rpm);
+
+    document.getElementById("status").textContent =
+        flywheel.rpm >= redline ? "REDLINE!" : "STABLE";
+        if (flywheel.rpm >= redline) {
+    gameOver = true;
+    document.getElementById("message").textContent =
+        "MISSION FAILED! FLYWHEEL OVERLOADED!";
+}
+}
 // Space background
 let stars = [];
 
@@ -92,16 +128,27 @@ for (let i = 0; i < 100; i++) {
 
 
 function drawBackground() {
+
+const backgrounds = [
+    ["#061a3a", "#102d59", "#0878df"],
+    ["#1b0b35", "#35105c", "#9238df"],
+    ["#061a3a", "#102d59", "#0878df"],
+    ["#1b0b35", "#35105c", "#9238df"],
+    ["#061a3a", "#102d59", "#0878df"]
+];
+    const bg = backgrounds[currentLevel - 1];
+
     const gradient = ctx.createLinearGradient(
         0, 0, canvas.width, canvas.height
     );
 
-    gradient.addColorStop(0, "#07152c");
-    gradient.addColorStop(1, "#15103b");
+    gradient.addColorStop(0, bg[0]);
+    gradient.addColorStop(1, bg[1]);
 
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+    // Stars
     stars.forEach(star => {
         ctx.fillStyle = `rgba(255,255,255,${star.brightness})`;
 
@@ -109,7 +156,6 @@ function drawBackground() {
         ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
         ctx.fill();
 
-        // Star movement
         star.y += 0.4;
 
         if (star.y > canvas.height) {
@@ -118,12 +164,14 @@ function drawBackground() {
         }
     });
 
-    // Glowing space atmosphere
+    // Level-specific atmosphere
     ctx.save();
 
-    ctx.shadowColor = "#5b42ff";
-    ctx.shadowBlur = 35;
-    ctx.fillStyle = "rgba(91, 66, 255, 0.08)";
+    ctx.shadowColor = bg[2];
+    ctx.shadowBlur = 40;
+    ctx.fillStyle = bg[2];
+
+    ctx.globalAlpha = 0.12;
 
     ctx.beginPath();
     ctx.arc(450, 250, 180, 0, Math.PI * 2);
@@ -131,7 +179,6 @@ function drawBackground() {
 
     ctx.restore();
 }
-
 
 
 function drawCloud(x, y, scale) {
@@ -150,37 +197,79 @@ function drawCloud(x, y, scale) {
 }
 
 function drawDocks() {
-    // Floating cloud docks
-    drawCloud(60, 440, 1.5);
-    drawCloud(680, 440, 1.5);
-    drawCloud(350, 510, 0.9);
 
-    // Left platform
+    const dockColors = [
+        "#00eaff",
+        "#d04bff",
+        "#ff3939",
+        "#00ffae",
+        "#ffcc00"
+    ];
+
+    const color = dockColors[currentLevel - 1];
+
+    ctx.save();
+
     ctx.fillStyle = "#263b63";
-    ctx.fillRect(0, 450, 250, 100);
-
-    // Right platform
-    ctx.fillRect(650, 450, 250, 100);
-
-    // Platform borders
-    ctx.strokeStyle = "#00eaff";
+    ctx.strokeStyle = color;
     ctx.lineWidth = 3;
 
+    // Main left dock
+    ctx.fillRect(0, 450, 250, 100);
     ctx.strokeRect(0, 450, 250, 100);
+
+    // Main right dock
+    ctx.fillRect(650, 450, 250, 100);
     ctx.strokeRect(650, 450, 250, 100);
+
+   
+
+    // Level 2: Extra middle platform
+    if (currentLevel >= 2) {
+        ctx.fillRect(350, 350, 180, 20);
+        ctx.strokeRect(350, 350, 180, 20);
+    }
+
+    // Level 3: Red barriers
+    if (currentLevel >= 3) {
+        ctx.fillStyle = "#ff3939";
+        ctx.fillRect(300, 250, 18, 150);
+        ctx.fillRect(570, 250, 18, 150);
+    }
+
+    // Level 4: Split cloud platforms
+    if (currentLevel >= 4) {
+        ctx.fillStyle = "#104d48";
+        ctx.fillRect(250, 400, 120, 20);
+        ctx.fillRect(530, 400, 120, 20);
+
+        ctx.strokeStyle = color;
+        ctx.strokeRect(250, 400, 120, 20);
+        ctx.strokeRect(530, 400, 120, 20);
+    }
+
+    // Level 5: Final challenge platforms
+    if (currentLevel >= 5) {
+        ctx.fillStyle = "#68420c";
+        ctx.fillRect(380, 280, 140, 20);
+
+        ctx.strokeStyle = color;
+        ctx.strokeRect(380, 280, 140, 20);
+    }
 
     // Dock lights
     for (let x = 25; x < 240; x += 45) {
-        ctx.fillStyle = "#00eaff";
+        ctx.fillStyle = color;
         ctx.fillRect(x, 465, 15, 5);
     }
 
     for (let x = 675; x < 890; x += 45) {
-        ctx.fillStyle = "#00eaff";
+        ctx.fillStyle = color;
         ctx.fillRect(x, 465, 15, 5);
     }
-}
 
+    ctx.restore();
+}
 // Draw harpoon target
 function drawTarget() {
     ctx.save();
@@ -205,8 +294,8 @@ function drawFlywheel() {
     ctx.save();
 
     ctx.translate(flywheel.x, flywheel.y);
+
     
-    flywheel.angle += 0.03;
     ctx.rotate(flywheel.angle);
 
     // Outer circle
@@ -326,7 +415,6 @@ function updateHarpoon() {
     harpoon.x += harpoon.vx;
     harpoon.y += harpoon.vy;
 
-    // Check collision with target
     const dx = harpoon.x - target.x;
     const dy = harpoon.y - target.y;
     const distance = Math.hypot(dx, dy);
@@ -335,11 +423,41 @@ function updateHarpoon() {
         harpoon.active = false;
         target.attached = true;
 
+        if (flywheel.rpm >= redline) return;
+
+        // Stop current level
+        gameOver = true;
+
+        const levelNames = [
+            "TRAINING DOCK",
+            "DUAL FLYWHEEL",
+            "CABLE CRISIS",
+            "SPLIT CLOUD DOCKS",
+            "FINAL SPACE CHALLENGE"
+        ];
+
+        if (currentLevel < 5) {
+            levelCompleteTitle.textContent =
+                "LEVEL " + currentLevel + " COMPLETED!";
+
+            nextLevelBtn.textContent =
+                "LEVEL " + (currentLevel + 1);
+
+            nextLevelBtn.style.display = "inline-block";
+
+        } else {
+            levelCompleteTitle.textContent =
+                "🏆 ALL 5 LEVELS COMPLETED!";
+
+            nextLevelBtn.style.display = "none";
+        }
+
+        levelCompleteScreen.classList.remove("hidden");
+
         document.getElementById("message").textContent =
-            "TARGET CONNECTED!";
+            levelNames[currentLevel - 1];
     }
 
-    // Reset when harpoon leaves the canvas
     if (
         harpoon.x < 0 ||
         harpoon.x > canvas.width ||
@@ -348,8 +466,7 @@ function updateHarpoon() {
     ) {
         harpoon.active = false;
     }
-}
-function drawHarpoon() {
+}function drawHarpoon() {
 
     // Draw tether when target is connected
     if (target.attached) {
@@ -397,6 +514,7 @@ function drawGame() {
     drawDocks();
 
     drawTarget();
+    updateFlywheel();
     drawFlywheel();
 
     movePlayer();
@@ -413,7 +531,6 @@ function animate() {
 
     requestAnimationFrame(animate);
 }
-// Start mission
 startBtn.addEventListener("click", () => {
     menuScreen.classList.add("hidden");
     instructionsScreen.classList.add("hidden");
@@ -423,15 +540,26 @@ startBtn.addEventListener("click", () => {
     gameOver = false;
     isPaused = false;
 
+    // Reset mission
+    currentLevel = 1;
+    speed = 0;
+    flywheel.rpm = 0;
+    flywheel.angle = 0;
+    target.attached = false;
+
     player.x = 100;
     player.y = 380;
 
     harpoon.active = false;
 
+    document.getElementById("level").textContent = "1";
+    document.getElementById("speed").textContent = "0";
     document.getElementById("status").textContent = "ACTIVE";
+    document.getElementById("redline").textContent = redline;
     document.getElementById("pauseBtn").textContent = "PAUSE";
     document.getElementById("message").textContent = "";
 });
+
 
 // Open instructions
 howToPlayBtn.addEventListener("click", () => {
@@ -463,29 +591,38 @@ document.getElementById("restartBtn").addEventListener("click", () => {
     gameOver = false;
     isPaused = false;
 
+    // Reset game values
     currentLevel = 1;
     speed = 0;
     redline = 100;
 
+    flywheel.rpm = 0;
+    flywheel.angle = 0;
+    target.attached = false;
+
+    // Reset player
     player.x = 100;
     player.y = 380;
 
+    // Reset harpoon
     harpoon.active = false;
     harpoon.x = 0;
     harpoon.y = 0;
 
+    // Reset keyboard
     Object.keys(keys).forEach(key => {
         keys[key] = false;
     });
 
+    // Reset HUD
     document.getElementById("level").textContent = "1";
     document.getElementById("speed").textContent = "0";
     document.getElementById("redline").textContent = "100";
     document.getElementById("status").textContent = "ACTIVE";
     document.getElementById("message").textContent = "";
-
     document.getElementById("pauseBtn").textContent = "PAUSE";
 
+    // Show gameplay screen
     gameScreen.classList.remove("hidden");
     menuScreen.classList.add("hidden");
     instructionsScreen.classList.add("hidden");
@@ -509,3 +646,59 @@ document.getElementById("menuBtn").addEventListener("click", () => {
     harpoon.active = false;
 });
 animate();
+
+nextLevelBtn.addEventListener("click", () => {
+
+    if (currentLevel >= 5) return;
+
+    currentLevel++;
+
+    const levels = [
+        { x: 700, y: 300, redline: 100 },
+        { x: 750, y: 180, redline: 95 },
+        { x: 600, y: 250, redline: 90 },
+        { x: 750, y: 400, redline: 85 },
+        { x: 500, y: 180, redline: 80 }
+    ];
+
+    const levelNames = [
+        "TRAINING DOCK",
+        "DUAL FLYWHEEL",
+        "CABLE CRISIS",
+        "SPLIT CLOUD DOCKS",
+        "FINAL SPACE CHALLENGE"
+    ];
+
+    const next = levels[currentLevel - 1];
+
+    target.x = next.x;
+    target.y = next.y;
+
+    flywheel.x = next.x;
+    flywheel.y = next.y;
+    flywheel.rpm = 0;
+    flywheel.angle = 0;
+
+    redline = next.redline;
+    target.attached = false;
+
+    player.x = 100;
+    player.y = 380;
+
+    harpoon.active = false;
+
+    gameOver = false;
+    gameStarted = true;
+    isPaused = false;
+
+    document.getElementById("level").textContent = currentLevel;
+    document.getElementById("speed").textContent = "0";
+    document.getElementById("redline").textContent = redline;
+    document.getElementById("status").textContent = "ACTIVE";
+    document.getElementById("message").textContent =
+        levelNames[currentLevel - 1];
+
+    levelCompleteScreen.classList.add("hidden");
+
+    document.getElementById("pauseBtn").textContent = "PAUSE";
+});
